@@ -1,0 +1,214 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>Student Management</title>
+    
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            padding: 20px;
+            background-color: #fdfdfd;
+            color: #333;
+        }
+
+        h1, h2 {
+            color: #1a3c5a;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        form {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            max-width: 500px;
+            margin: 0 auto 40px auto;
+            border: 1px solid #eee;
+        }
+
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 500; color: #444; }
+
+        input[type="text"], select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        .radio-group { display: flex; gap: 20px; padding: 5px 0; }
+        .radio-item { display: flex; align-items: center; gap: 8px; }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: #0d6efd;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover { background-color: #0b5ed7; }
+
+        .table-container {
+            max-width: 800px;
+            margin: 0 auto;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            color: #1a3c5a;
+            font-weight: 600;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        
+        .clear-btn {
+            background-color: #dc3545;
+            width: auto;
+            padding: 8px 16px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Student Form</h1>
+
+    <form id="studentForm">
+        <div class="form-group">
+            <label for="fname">First Name*</label>
+            <input type="text" id="fname" placeholder="e.g. John" required>
+        </div>
+
+        <div class="form-group">
+            <label for="lname">Last Name*</label>
+            <input type="text" id="lname" placeholder="e.g. Doe" required>
+        </div>
+
+        <div class="form-group">
+            <label>Gender*</label>
+            <div class="radio-group">
+                <div class="radio-item">
+                    <input type="radio" id="male" name="gender" value="Male" required>
+                    <label for="male">Male</label>
+                </div>
+                <div class="radio-item">
+                    <input type="radio" id="female" name="gender" value="Female">
+                    <label for="female">Female</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="subject">Favorite Subject*</label>
+            <select id="subject" required>
+                <option value="" disabled selected>Select a subject</option>
+                <option value="HTML">HTML</option>
+                <option value="CSS">CSS</option>
+                <option value="Java">Java</option>
+                <option value="Bootstrap">Bootstrap</option>
+            </select>
+        </div>
+
+        <button type="submit">Submit</button>
+    </form>
+
+    <hr style="border: 0; border-top: 1px solid #eee; margin: 40px 0;">
+
+    <div class="table-container">
+        <h2>Student Info</h2>
+        <button class="clear-btn" onclick="clearData()">Clear All Data</button>
+        <table id="displayTable">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>First Name</th>
+                    <th>Last Name</th>
+                    <th>Gender</th>
+                    <th>Favorite Subject</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                </tbody>
+        </table>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', displayStudents);
+
+        document.getElementById('studentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const studentList = JSON.parse(localStorage.getItem('studentList')) || [];
+
+            const newEntry = {
+                id: Date.now(),
+                date: new Date().toLocaleDateString(),
+                firstName: document.getElementById('fname').value,
+                lastName: document.getElementById('lname').value,
+                gender: document.querySelector('input[name="gender"]:checked').value,
+                subject: document.getElementById('subject').value
+            };
+
+            studentList.push(newEntry);
+            localStorage.setItem('studentList', JSON.stringify(studentList));
+
+            this.reset();
+            displayStudents();
+        });
+
+        function displayStudents() {
+            const studentList = JSON.parse(localStorage.getItem('studentList')) || [];
+            const tbody = document.getElementById('tableBody');
+            
+            tbody.innerHTML = '';
+
+            studentList.forEach(student => {
+                const row = `
+                    <tr>
+                        <td>${student.date}</td>
+                        <td>${student.firstName}</td>
+                        <td>${student.lastName}</td>
+                        <td>${student.gender}</td>
+                        <td>${student.subject}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function clearData() {
+            if(confirm("Are you sure you want to delete all entries?")) {
+                localStorage.removeItem('studentList');
+                displayStudents();
+            }
+        }
+    </script>
+</body>
+</html>
